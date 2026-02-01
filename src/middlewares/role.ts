@@ -1,0 +1,14 @@
+import { STATUS_CODES } from "@/constants";
+import { Request, Response, NextFunction } from "express";
+
+export const requireRole = (role: string) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const user = (req as any).user;
+    if (!user || user.role !== role) {
+      return res
+        .status(STATUS_CODES.FORBIDDEN)
+        .json({ message: "Không có quyền truy cập" });
+    }
+    next();
+  };
+};

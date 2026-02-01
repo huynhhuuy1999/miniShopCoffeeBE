@@ -1,0 +1,34 @@
+{
+  "extends": "./tsconfig.paths.json",
+  "compilerOptions": {
+    /* ====== CẤU HÌNH CHUNG ====== */
+    "target": "esnext", // Mức ECMAScript hiện đại
+    "module": "commonjs", // Dành cho môi trường Node.js (ESM)
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    /* ====== TÍNH TƯƠNG THÍCH ====== */
+    "allowJs": true, // Cho phép file .js (nếu có)
+    "esModuleInterop": true, // Cho phép import default từ module CommonJS
+    "allowSyntheticDefaultImports": true, // Dễ import thư viện cũ
+    "resolveJsonModule": true, // Cho phép import file .json
+    "skipLibCheck": true, // Bỏ qua check type trong node_modules
+    "allowImportingTsExtensions": true, // Cho phép import với đuôi .ts
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "declaration": true,
+    "emitDecoratorMetadata": true,
+    /* ====== KIỂM TRA NGHIÊM NGẶT ====== */
+    "strict": true, // Bật chế độ strict
+    "forceConsistentCasingInFileNames": true,
+
+    /* ====== ĐẦU RA & DEBUG ====== */
+    "sourceMap": true // Cho phép tạo map file (debug dễ)
+  },
+  "include": ["src"], // Build mọi file trong src/
+  "exclude": ["node_modules", "dist"] // Bỏ qua các thư mục không cần thiết
+}
