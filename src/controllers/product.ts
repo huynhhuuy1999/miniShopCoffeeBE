@@ -3,6 +3,16 @@ import { Category, Product } from "@/models";
 import { IProduct, IRequestProduct } from "@/types";
 import { errorResponse, successResponse } from "@/utils/helper";
 import { Request, Response } from "express";
+import { Op } from "sequelize";
+
+const TEXT_RES = {
+  PRODUCT_NOT_FOUND: "Sản phẩm không tồn tại",
+  PRODUCT_RETRIEVAL_ERROR: "Không thể lấy sản phẩm",
+  PRODUCT_CREATION_ERROR: "Không thể tạo sản phẩm",
+  PRODUCT_DELETION_ERROR: "Không thể xóa sản phẩm",
+  PRODUCT_UPDATE_ERROR: "Không thể cập nhật sản phẩm",
+  PRODUCT_SUCCESS: "Sản phẩm thành công",
+};
 
 export const getAllProducts = async (req: Request, res: Response) => {
   const requestBody: IRequestProduct = req.body;
@@ -14,21 +24,14 @@ export const getAllProducts = async (req: Request, res: Response) => {
         as: "category",
       },
     });
-    // const grouped = products.reduce((acc, product) => {
-    //   const categoryId = product.category?.id || "uncategorized";
-    //   if (!acc[categoryId]) acc[categoryId] = [];
-    //   acc[categoryId].push(product);
-    //   return acc;
-    // }, {} as Record<string, typeof products>);
-    // console.log("grouped", grouped);
-    return successResponse<IProduct[]>(res, "Sản phẩm thành công", products);
+    return successResponse<IProduct[]>(res, TEXT_RES.PRODUCT_SUCCESS, products);
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể lấy sản phẩm",
+      TEXT_RES.PRODUCT_RETRIEVAL_ERROR,
       "PRODUCT_RETRIEVAL_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -39,16 +42,16 @@ export const createProduct = async (req: Request, res: Response) => {
     const newProduct = await Product.create({ ...productPost });
     return successResponse<IProduct>(
       res,
-      "Tạo sản phẩm thành công",
-      newProduct.dataValues
+      TEXT_RES.PRODUCT_SUCCESS,
+      newProduct.dataValues,
     );
   } catch (error) {
     return errorResponse(
       res,
-      "Không thể tạo sản phẩm",
+      TEXT_RES.PRODUCT_CREATION_ERROR,
       "PRODUCT_CREATION_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      (error as Error).message
+      (error as Error).message,
     );
   }
 };
@@ -60,24 +63,24 @@ export const deleteProduct = async (req: Request, res: Response) => {
     if (!product) {
       return errorResponse(
         res,
-        "Sản phẩm không tồn tại",
+        TEXT_RES.PRODUCT_NOT_FOUND,
         "PRODUCT_NOT_FOUND",
-        STATUS_CODES.NOT_FOUND
+        STATUS_CODES.NOT_FOUND,
       );
     }
     await product.destroy();
     return successResponse<IProduct>(
       res,
-      "Xóa sản phẩm thành công",
-      product.dataValues
+      TEXT_RES.PRODUCT_SUCCESS,
+      product.dataValues,
     );
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể xóa sản phẩm",
+      TEXT_RES.PRODUCT_DELETION_ERROR,
       "PRODUCT_DELETION_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -89,9 +92,9 @@ export const updateProduct = async (req: Request, res: Response) => {
     if (!product) {
       return errorResponse(
         res,
-        "Sản phẩm không tồn tại",
+        TEXT_RES.PRODUCT_NOT_FOUND,
         "PRODUCT_NOT_FOUND",
-        STATUS_CODES.NOT_FOUND
+        STATUS_CODES.NOT_FOUND,
       );
     }
 
@@ -99,16 +102,49 @@ export const updateProduct = async (req: Request, res: Response) => {
 
     return successResponse<IProduct>(
       res,
-      "Cập nhật sản phẩm thành công",
-      productPost
+      TEXT_RES.PRODUCT_SUCCESS,
+      productPost,
     );
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể cập nhật sản phẩm",
+      TEXT_RES.PRODUCT_UPDATE_ERROR,
       "PRODUCT_UPDATE_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
+    );
+  }
+};
+
+export const searchProduct = async (req: Request, res: Response) => {
+  try {
+    const search = req.body;
+    const whereClause: any = {};
+
+    if (search?.keyword) {
+      whereClause.name = { [Op.like]: `%${search.keyword}%` };
+    }
+
+    if (search?.categoryId) {
+      whereClause.category_id = search.categoryId;
+    }
+
+    const products: IProduct[] = await Product.findAll({
+      where: whereClause,
+      include: {
+        model: Category,
+        as: "category",
+      },
+    });
+
+    return successResponse<IProduct[]>(res, TEXT_RES.PRODUCT_SUCCESS, products);
+  } catch (error: any) {
+    return errorResponse(
+      res,
+      TEXT_RES.PRODUCT_RETRIEVAL_ERROR,
+      "PRODUCT_RETRIEVAL_ERROR",
+      STATUS_CODES.INTERNAL_SERVER_ERROR,
+      error.message,
     );
   }
 };

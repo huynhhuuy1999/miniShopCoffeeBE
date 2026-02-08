@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import sequelize from "@/config/db.ts";
+import { ROLE } from "@/constants";
 
 export const User = sequelize.define<any>("Users", {
   id: {
@@ -17,11 +18,14 @@ export const User = sequelize.define<any>("Users", {
     allowNull: false,
   },
   role: {
-    type: DataTypes.ENUM("customer", "staff"),
+    type: DataTypes.ENUM(ROLE.ADMIN, ROLE.STAFF),
   },
   fullname: {
     type: DataTypes.STRING(100),
     allowNull: false,
+  },
+  phoneNumber: {
+    type: DataTypes.STRING(20),
   },
 });
 

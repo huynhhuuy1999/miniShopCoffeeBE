@@ -5,6 +5,17 @@ import { IUser } from "@/types";
 import { errorResponse, successResponse } from "@/utils/helper";
 import { STATUS_CODES } from "@/constants";
 
+const TEXT_RES = {
+  USER_NOT_FOUND: "Người dùng không tồn tại",
+  USER_RETRIEVAL_ERROR: "Không thể lấy người dùng",
+  USER_CREATION_ERROR: "Không thể tạo người dùng",
+  USER_DELETION_ERROR: "Không thể xóa người dùng",
+  USER_UPDATE_ERROR: "Không thể cập nhật người dùng",
+  PASSWORD_CHANGE_ERROR: "Không thể đổi mật khẩu",
+  USER_ALREADY_EXISTS: "Người dùng đã tồn tại",
+  INVALID_OLD_PASSWORD: " Mật khẩu cũ không đúng",
+};
+
 export const getAllUsers = async (_: Request, res: Response) => {
   try {
     const users: IUser[] = await User.findAll({
@@ -14,10 +25,10 @@ export const getAllUsers = async (_: Request, res: Response) => {
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể lấy người dùng",
+      TEXT_RES.USER_RETRIEVAL_ERROR,
       "USER_RETRIEVAL_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -32,7 +43,7 @@ export const createUser = async (req: Request, res: Response) => {
         res,
         "Thiếu thông tin",
         "MISSING_FIELDS",
-        STATUS_CODES.BAD_REQUEST
+        STATUS_CODES.BAD_REQUEST,
       );
     }
 
@@ -41,9 +52,9 @@ export const createUser = async (req: Request, res: Response) => {
     if (existingUser) {
       return errorResponse(
         res,
-        "Người dùng đã tồn tại",
+        TEXT_RES.USER_ALREADY_EXISTS,
         "USER_ALREADY_EXISTS",
-        STATUS_CODES.CONFLICT
+        STATUS_CODES.CONFLICT,
       );
     }
 
@@ -62,10 +73,10 @@ export const createUser = async (req: Request, res: Response) => {
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể tạo người dùng",
+      TEXT_RES.USER_CREATION_ERROR,
       "USER_CREATION_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -77,9 +88,9 @@ export const deleteUser = async (req: Request, res: Response) => {
     if (!user) {
       return errorResponse(
         res,
-        "Người dùng không tồn tại",
+        TEXT_RES.USER_NOT_FOUND,
         "USER_NOT_FOUND",
-        STATUS_CODES.NOT_FOUND
+        STATUS_CODES.NOT_FOUND,
       );
     }
 
@@ -88,10 +99,10 @@ export const deleteUser = async (req: Request, res: Response) => {
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể xóa người dùng",
+      TEXT_RES.USER_DELETION_ERROR,
       "USER_DELETION_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -103,9 +114,9 @@ export const updateUser = async (req: Request, res: Response) => {
     if (!user) {
       return errorResponse(
         res,
-        "Người dùng không tồn tại",
+        TEXT_RES.USER_NOT_FOUND,
         "USER_NOT_FOUND",
-        STATUS_CODES.NOT_FOUND
+        STATUS_CODES.NOT_FOUND,
       );
     }
 
@@ -115,10 +126,73 @@ export const updateUser = async (req: Request, res: Response) => {
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể cập nhật người dùng",
+      TEXT_RES.USER_UPDATE_ERROR,
       "USER_UPDATE_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
+    );
+  }
+};
+
+export const changePassword = async (req: Request, res: Response) => {
+  try {
+    const { id, oldPassword, newPassword } = req.body;
+
+    const user = await User.findByPk(id);
+    if (!user) {
+      return errorResponse(
+        res,
+        TEXT_RES.USER_NOT_FOUND,
+        "USER_NOT_FOUND",
+        STATUS_CODES.NOT_FOUND,
+      );
+    }
+
+    const isMatch = await bcrypt.compare(oldPassword, user.password_hash);
+    if (!isMatch) {
+      return errorResponse(
+        res,
+        TEXT_RES.INVALID_OLD_PASSWORD,
+        "INVALID_OLD_PASSWORD",
+        STATUS_CODES.FORBIDDEN,
+      );
+    }
+
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+    await User.update({ password_hash: hashedNewPassword }, { where: { id } });
+
+    return successResponse(res, "Đổi mật khẩu thành công");
+  } catch (error: any) {
+    return errorResponse(
+      res,
+      TEXT_RES.PASSWORD_CHANGE_ERROR,
+      "PASSWORD_CHANGE_ERROR",
+      STATUS_CODES.INTERNAL_SERVER_ERROR,
+      error.message,
+    );
+  }
+};
+
+export const getUserById = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.body;
+    const user = await User.findByPk(id, { raw: true });
+    if (!user) {
+      return errorResponse(
+        res,
+        TEXT_RES.USER_NOT_FOUND,
+        "USER_NOT_FOUND",
+        STATUS_CODES.NOT_FOUND,
+      );
+    }
+    return successResponse<IUser>(res, "Lấy người dùng thành công", user);
+  } catch (error: any) {
+    return errorResponse(
+      res,
+      TEXT_RES.USER_RETRIEVAL_ERROR,
+      "USER_RETRIEVAL_ERROR",
+      STATUS_CODES.INTERNAL_SERVER_ERROR,
+      error.message,
     );
   }
 };

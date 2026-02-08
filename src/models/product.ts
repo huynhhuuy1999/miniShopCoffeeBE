@@ -29,10 +29,14 @@ export const Product = sequelize.define<any>(
       autoIncrement: true,
       primaryKey: true,
     },
+    sumQuantity: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+    },
   },
   {
     timestamps: false, // Không sử dụng `createdAt`, `updatedAt`
-  }
+  },
 );
 
 Product.belongsTo(Category, { foreignKey: "category_id", as: "category" });

@@ -5,23 +5,28 @@ import { errorResponse, generateQRCode, successResponse } from "@/utils/helper";
 import { Request, Response } from "express";
 import { v4 as uuidv4 } from "uuid";
 
+export const TEXT_RES = {
+  TABLE_NOT_FOUND: "Bàn không tồn tại",
+  TABLE_RETRIEVAL_ERROR: "Không thể lấy thông tin bàn",
+  TABLE_CREATION_ERROR: "Không thể tạo bàn",
+  TABLE_DELETION_ERROR: "Không thể xóa bàn",
+  TABLE_UPDATE_ERROR: "Không thể cập nhật bàn",
+  TABLE_SUCCESS: "Lấy thông tin bàn thành công",
+};
+
 export const getAllTable = async (_: Request, res: Response) => {
   try {
     const tables: ITable[] = await Table.findAll({
       raw: true,
     });
-    return successResponse<ITable[]>(
-      res,
-      "Lấy thông tin bàn thành công",
-      tables
-    );
+    return successResponse<ITable[]>(res, TEXT_RES.TABLE_SUCCESS, tables);
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể lấy thông tin bàn",
-      "USER_RETRIEVAL_ERROR",
+      TEXT_RES.TABLE_RETRIEVAL_ERROR,
+      "TABLE_RETRIEVAL_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -43,10 +48,10 @@ export const createTable = async (req: Request, res: Response) => {
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể tạo bàn",
+      TEXT_RES.TABLE_CREATION_ERROR,
       "TABLE_CREATION_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -58,20 +63,20 @@ export const deleteTable = async (req: Request, res: Response) => {
     if (!table) {
       return errorResponse(
         res,
-        "Bàn không tồn tại",
+        TEXT_RES.TABLE_NOT_FOUND,
         "TABLE_NOT_FOUND",
-        STATUS_CODES.NOT_FOUND
+        STATUS_CODES.NOT_FOUND,
       );
     }
     await table.destroy();
-    return successResponse(res, "Xóa bàn thành công", null);
+    return successResponse(res, TEXT_RES.TABLE_SUCCESS, null);
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể xóa bàn",
+      TEXT_RES.TABLE_DELETION_ERROR,
       "TABLE_DELETION_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };
@@ -83,9 +88,9 @@ export const updateTable = async (req: Request, res: Response) => {
     if (!table) {
       return errorResponse(
         res,
-        "Bàn không tồn tại",
+        TEXT_RES.TABLE_NOT_FOUND,
         "TABLE_NOT_FOUND",
-        STATUS_CODES.NOT_FOUND
+        STATUS_CODES.NOT_FOUND,
       );
     }
     const checkChangeCode = tablePost.qr_code !== table.qr_code;
@@ -95,17 +100,17 @@ export const updateTable = async (req: Request, res: Response) => {
     }
     await Table.update({ ...tablePost }, { where: { id: tablePost.id } });
 
-    return successResponse<ITable>(res, "Cập nhật bàn thành công", {
+    return successResponse<ITable>(res, TEXT_RES.TABLE_SUCCESS, {
       ...tablePost,
       qr_codeNew: newQRCode,
     });
   } catch (error: any) {
     return errorResponse(
       res,
-      "Không thể cập nhật bàn",
+      TEXT_RES.TABLE_UPDATE_ERROR,
       "TABLE_UPDATE_ERROR",
       STATUS_CODES.INTERNAL_SERVER_ERROR,
-      error.message
+      error.message,
     );
   }
 };

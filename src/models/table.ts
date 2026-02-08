@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import sequelize from "@/config/db.ts";
+import { TABLE_STATUS } from "@/constants";
 
 export const Table = sequelize.define<any>("Table", {
   id: {
@@ -16,8 +17,8 @@ export const Table = sequelize.define<any>("Table", {
     unique: true,
   },
   status: {
-    type: DataTypes.ENUM("available", "occupied"),
-    defaultValue: "available",
+    type: DataTypes.ENUM(TABLE_STATUS.AVAILABLE, TABLE_STATUS.OCCUPIED),
+    defaultValue: TABLE_STATUS.AVAILABLE,
   },
 });
 
