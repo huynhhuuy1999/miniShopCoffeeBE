@@ -114,3 +114,26 @@ export const updateTable = async (req: Request, res: Response) => {
     );
   }
 };
+
+export const searchTable = async (req: Request, res: Response) => {
+  try {
+    const { status } = req.query;
+    const whereClause: any = {};
+    if (status !== undefined) {
+      whereClause.status = status;
+    }
+    const tables: ITable[] = await Table.findAll({
+      where: whereClause,
+    });
+
+    return successResponse<ITable[]>(res, TEXT_RES.TABLE_SUCCESS, tables);
+  } catch (error: any) {
+    return errorResponse(
+      res,
+      TEXT_RES.TABLE_RETRIEVAL_ERROR,
+      "TABLE_RETRIEVAL_ERROR",
+      STATUS_CODES.INTERNAL_SERVER_ERROR,
+      error.message,
+    );
+  }
+};

@@ -4,13 +4,15 @@ import {
   deleteTable,
   getAllTable,
   updateTable,
+  searchTable,
 } from "@/controllers/table";
 import { requireRole } from "@/middlewares";
 import { ROLE } from "@/constants";
 
 export const tableRouter = express.Router();
 
-tableRouter.get("/", requireRole(ROLE.STAFF), getAllTable);
-tableRouter.post("/create", requireRole(ROLE.STAFF), createTable);
-tableRouter.post("/delete", requireRole(ROLE.STAFF), deleteTable);
-tableRouter.post("/update", requireRole(ROLE.STAFF), updateTable);
+tableRouter.get("/", getAllTable);
+tableRouter.post("/create", requireRole(ROLE.ADMIN), createTable);
+tableRouter.post("/delete", requireRole(ROLE.ADMIN), deleteTable);
+tableRouter.post("/update", requireRole(ROLE.ADMIN), updateTable);
+tableRouter.get("/search", searchTable);

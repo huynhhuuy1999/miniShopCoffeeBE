@@ -3,6 +3,7 @@ export interface IOrder {
   totalAmount: number;
   status: "pending" | "confirmed" | "serving" | "completed" | "cancelled";
   table_id: number;
+  typeOrder?: "BringBack" | "AtShop";
 }
 
 export interface IOrderItem {
